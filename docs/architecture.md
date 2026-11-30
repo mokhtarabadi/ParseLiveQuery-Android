@@ -74,7 +74,7 @@ None. Client is stateless except in-memory subscription map and reconnect timer.
 
 ## 5. External Integrations
 
-- `io.github.mokhtarabadi:parse:4.4.5` (api) — own Parse SDK fork, Maven Central coordinate with full module publications; `ParseQuery`, `ParseObject`, `PointerEncoder`. Resolves from `mavenCentral()` alone because `allprojects.repositories` in the root `build.gradle` no longer declares `jitpack.io`.
+- `io.github.mokhtarabadi:parse:4.4.6` (api) — own Parse SDK fork, Maven Central coordinate with full module publications; `ParseQuery`, `ParseObject`, `PointerEncoder`. Resolves from `mavenCentral()` alone because `allprojects.repositories` in the root `build.gradle` no longer declares `jitpack.io`.
 - `com.squareup.okhttp3:okhttp:5.4.0` (api) — WebSocket transport (capped: okhttp-android 5.5.0 requires compileSdk 37).
 - Test: `robolectric:4.17`, `junit:4.13.2`, `mockito-core:5.24.0`, `jsonassert:1.5.3`.
 
@@ -101,6 +101,7 @@ None. Client is stateless except in-memory subscription map and reconnect timer.
 
 - Dependency refresh (2026-10-10): OkHttp 5.4.0, Robolectric 4.17, Mockito 5.24.0, jsonassert 1.5.3, AGP 9.4.1, compileSdk 36; parse SDK 4.4.0 and JUnit 4.13.2 already latest.
 - Dependency refresh (2026-11-29): parse SDK moved from `com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3` to `io.github.mokhtarabadi:parse:4.4.5`, and `jitpack.io` was removed from `allprojects.repositories`. Resolution now succeeds from `google()` plus `mavenCentral()` alone.
+- Dependency refresh (2026-11-30): parse SDK bumped to `io.github.mokhtarabadi:parse:4.4.6` for the 1.2.6 release.
 - Maven Central publishing: `maven-publish` with an explicit `release` publication (`components.release`, artifactId override) under the default `group` `io.github.mokhtarabadi`; verified locally via `publishToMavenLocal`. The upstream JitPack artifact is documented in section 6 for attribution only.
 - `Clock` injection done: `ParseLiveQueryClock` drives reconnect reads and scheduling, covered by deterministic tests.
 - Kotlin/Compose: out of scope — library stays Java.

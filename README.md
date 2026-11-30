@@ -1,7 +1,7 @@
 # Parse LiveQuery Client for Android
 [![License][license-svg]][license-link] [![Build Status][build-status-svg]][build-status-link] [![](https://jitpack.io/v/parse-community/ParseLiveQuery-Android.svg)](https://jitpack.io/#parse-community/ParseLiveQuery-Android)
 
-> **Fork notice.** This repository is a fork maintained by `mokhtarabadi`. It resolves every dependency from `google()` and `mavenCentral()` only, because `jitpack.io` is no longer declared in the root `build.gradle`. The Parse SDK it builds against is `io.github.mokhtarabadi:parse:4.4.5`. The JitPack install instructions further down describe the upstream `parse-community` artifact and are kept for attribution only.
+> **Fork notice.** This repository is a fork maintained by `mokhtarabadi`. It resolves every dependency from `google()` and `mavenCentral()` only, because `jitpack.io` is no longer declared in the root `build.gradle`. The Parse SDK it builds against is `io.github.mokhtarabadi:parse:4.4.6`. The JitPack install instructions further down describe the upstream `parse-community` artifact and are kept for attribution only.
 
 `ParseQuery` is one of the key concepts for Parse. It allows you to retrieve `ParseObject`s by specifying some conditions, making it easy to build apps such as a dashboard, a todo list or even some strategy games. However, `ParseQuery` is based on a pull model, which is not suitable for apps that need real-time support.
 
@@ -27,7 +27,7 @@ repositories {
 }
 
 dependencies {
-    implementation "io.github.mokhtarabadi:ParseLiveQuery-Android:1.2.5"
+    implementation "io.github.mokhtarabadi:ParseLiveQuery-Android:1.2.6"
 }
 ```
 

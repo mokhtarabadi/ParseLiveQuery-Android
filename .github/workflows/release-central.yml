@@ -50,10 +50,13 @@ jobs:
           echo "tag=$TAG version=$VERSION"
           test "$TAG" = "$VERSION" || { echo "Tag $TAG does not match versionName $VERSION"; exit 1; }
       - name: Build signed Central bundle
+        timeout-minutes: 30
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
         run: |
+          set -euo pipefail
           cat > "$RUNNER_TEMP/central-init.gradle" <<'EOF'
           allprojects {
               plugins.withId('maven-publish') {
@@ -72,25 +75,45 @@ jobs:
           mkdir -p "$CENTRAL_BUNDLE_DIR"
           ./gradlew publishAllPublicationsToCentralBundleRepository \
             -I "$RUNNER_TEMP/central-init.gradle" \
-            -PcentralGroup=io.github.mokhtarabadi --no-daemon
+            -PcentralGroup=io.github.mokhtarabadi --no-daemon \
+            --stacktrace --console=plain --warning-mode all
       - name: Zip bundle and upload to Portal
         env:
           CENTRAL_PORTAL_USERNAME: ${{ secrets.CENTRAL_PORTAL_USERNAME }}
           CENTRAL_PORTAL_PASSWORD: ${{ secrets.CENTRAL_PORTAL_PASSWORD }}
         run: |
+          set -euo pipefail
           cd "$RUNNER_TEMP/central-bundle"
           zip -qr "$RUNNER_TEMP/central-bundle.zip" io
+          echo "Bundle zip: $(ls -lh "$RUNNER_TEMP/central-bundle.zip" | awk '{print $5, $9}')"
           BEARER="$(printf '%s:%s' "$CENTRAL_PORTAL_USERNAME" "$CENTRAL_PORTAL_PASSWORD" | base64 -w0)"
-          DEPLOYMENT_ID="$(curl -sS -H "Authorization: Bearer $BEARER" \
+          UPLOAD_BODY="$RUNNER_TEMP/upload-response.txt"
+          HTTP_CODE="$(curl -sS -o "$UPLOAD_BODY" -w '%{http_code}' \
+            -H "Authorization: Bearer $BEARER" \
             -F "bundle=@$RUNNER_TEMP/central-bundle.zip" \
             "https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED")"
-          echo "deploymentId=$DEPLOYMENT_ID"
+          DEPLOYMENT_ID="$(tr -d '\r\n' < "$UPLOAD_BODY")"
+          echo "Portal upload HTTP $HTTP_CODE, deploymentId=$DEPLOYMENT_ID"
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Portal upload failed (HTTP $HTTP_CODE): $DEPLOYMENT_ID"
+            exit 1
+          fi
+          case "$DEPLOYMENT_ID" in
+            *error*|*"{"*|"") echo "Portal upload failed: $DEPLOYMENT_ID"; exit 1;;
+          esac
           echo "$DEPLOYMENT_ID" > "$RUNNER_TEMP/deployment-id.txt"
+          STATE="UNKNOWN"
           for i in $(seq 1 20); do
             sleep 30
-            STATE="$(curl -sS -H "Authorization: Bearer $BEARER" \
-              "https://central.sonatype.com/api/v1/publisher/status?id=$DEPLOYMENT_ID" \
-              | python3 -c 'import json,sys; print(json.load(sys.stdin).get("deploymentState", "UNKNOWN"))')"
+            STATUS_BODY="$RUNNER_TEMP/status-response.txt"
+            HTTP_CODE="$(curl -sS -o "$STATUS_BODY" -w '%{http_code}' \
+              -H "Authorization: Bearer $BEARER" \
+              "https://central.sonatype.com/api/v1/publisher/status?id=$DEPLOYMENT_ID")"
+            if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+              echo "attempt $i: status HTTP $HTTP_CODE (transient), retrying"
+              continue
+            fi
+            STATE="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("deploymentState","UNKNOWN"))' "$STATUS_BODY" 2>/dev/null || echo UNKNOWN)"
             echo "attempt $i: $STATE"
             if [ "$STATE" = "VALIDATED" ] || [ "$STATE" = "PUBLISHED" ]; then
               echo "Portal accepted the bundle (state=$STATE). Press Publish on the deployment card."

@@ -2,12 +2,15 @@
 
 ### master
 
+### 1.2.6
+
 #### Changed
 - Governance baseline refreshed: `AGENTS.md` aligned with current skill and lifecycle rules, root `DECISIONS.md` added, and component living-folder docs kept in sync under `ParseLiveQuery/src/main/java/com/parse/livequery/`.
-- Parse SDK moved from `com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3` to `io.github.mokhtarabadi:parse:4.4.5`.
+- Parse SDK moved from `com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3` to `io.github.mokhtarabadi:parse:4.4.6`.
 - `ParseLiveQuery/build.gradle` publish comment now records the Maven Central publish command instead of the JitPack one.
 - **Breaking:** the library default Maven group changes from `com.github.mokhtarabadi` to `io.github.mokhtarabadi`. Consumers must update their dependency coordinate to `io.github.mokhtarabadi:ParseLiveQuery-Android`.
 - Central release wiring: publish `io.github.mokhtarabadi:ParseLiveQuery-Android` with POM metadata, javadoc jar, and conditional CI signing plus tag-triggered portal workflow.
+- `release-central.yml`: added Gradle metaspace `GRADLE_OPTS`, transient HTTP 5xx/invalid JSON handling in Central status polling, and upload HTTP validation.
 
 #### Removed
 - `jitpack.io` from `allprojects.repositories` in the root `build.gradle`. Every dependency now resolves from `google()` and `mavenCentral()`.

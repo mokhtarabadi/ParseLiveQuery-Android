@@ -56,7 +56,7 @@
 ## ADR-008 - 2026-11-29 - Resolve all dependencies from Google plus Maven Central
 
 - **Status:** Accepted (supersedes ADR-006 for repository resolution)
-- **Context:** After the Parse SDK moved to the Maven Central coordinate `io.github.mokhtarabadi:parse:4.4.5`, nothing in the graph needs JitPack.
+- **Context:** After the Parse SDK moved to the Maven Central coordinate `io.github.mokhtarabadi:parse:4.4.5`, nothing in the graph needs JitPack. (SDK bumped to 4.4.6 in 1.2.6 release.)
 - **Decision:** `jitpack.io` is removed from `allprojects.repositories`.
 - **Consequences:** A future JitPack-hosted dependency fails resolution loudly instead of silently resolving through a third-party build service.
 - **Rollback:** Re-add `maven { url "https://jitpack.io" }` in `allprojects.repositories` if a required dependency is unavailable on Maven Central.
