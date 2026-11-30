@@ -62,10 +62,10 @@ spotless {
     }
 }
 
-// JitPack publishes via: ./gradlew clean -Pgroup=... -Pversion=... -xtest -xlint publishToMavenLocal
+// Publish to Maven Central: ./gradlew clean -Pgroup=io.github.mokhtarabadi -Pversion=<release> -xtest -xlint publishToMavenLocal
 apply plugin: "maven-publish"
 
-group = findProperty("centralGroup") ?: findProperty("group") ?: "com.github.mokhtarabadi"
+group = findProperty("centralGroup") ?: findProperty("group") ?: "io.github.mokhtarabadi"
 version = findProperty("centralVersion") ?: "1.2.5"
 
 base {

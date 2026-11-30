@@ -14,7 +14,7 @@ Parse LiveQuery Client for Android. Java Android library (`ParseLiveQuery` modul
 ## Actionable Guardrails (Do's & Don'ts)
 
 - **Don't** start any task from the Orchestrator text alone.
-  -> **Do** read `AGENTS.md` first, then `docs/architecture.md`, `docs/data_model.md`, and `docs/conventions.md` before planning (`DESIGN.md` is absent here — library with no UI surface, skipped gracefully).
+  -> **Do** read `AGENTS.md` first, then `DECISIONS.md`, `docs/architecture.md`, `docs/data_model.md`, and `docs/conventions.md` before planning (`DESIGN.md` is absent here — library with no UI surface, skipped gracefully).
 
 - **Don't** bypass the reconnect backoff (`scheduleReconnect`/`cancelPendingReconnect`) or call `new Date()`/direct clocks in business logic.
   -> **Do** route time via injectable `Clock` and keep reconnect discipline (see `docs/conventions.md`).
@@ -65,6 +65,7 @@ You (the Hands) are the final gatekeeper. Before executing any implementation ta
 You MUST strictly adhere to these exact paths. Do not create duplicates elsewhere:
 
 - **Global Rules:** `AGENTS.md` (Root)
+- **Decisions:** `DECISIONS.md` (Root ADR log)
 - **UI/UX Specs:** `DESIGN.md` (absent — no UI surface in this library; skipped gracefully)
 - **Agent Skills:** `.opencode/skills/<skill-name>/SKILL.md` (Local workspace — optional; only include if project utilizes OpenCode)
 - **Active Tasks:** `tasks/backlog/<task-number>-<name>.md` (backlog), `tasks/in-progress/`, `tasks/qa/`, `tasks/completed/`, `tasks/archive/`
@@ -76,8 +77,8 @@ You MUST strictly adhere to these exact paths. Do not create duplicates elsewher
 
 You MUST follow these skill loading rules in every session:
 
-- **Task-Generator Skill:** Before creating any new task file, you MUST load the `task-generator` skill using the `skill` tool to ensure the correct template format with `<!-- BEGIN_GIT_DIFF -->` / `<!-- END_GIT_DIFF -->` markers.
-- **Project Skills:** Before implementing any task, you MUST load every available skill matching the project's tech stack (e.g., `android-kotlin`, `spring-boot`, `react-vite`). If a relevant skill exists, it MUST be loaded — this enforces framework-specific conventions and architectural rules. For this repo: `android-kotlin` (Java-compat mode, no Compose).
+- **Kanban Lifecycle Skill:** Before creating, linting, bundling, or archiving task files, you MUST load the `kanban-lifecycle` skill using the `skill` tool to ensure correct template format and lifecycle transitions.
+- **Project Skills:** Before implementing any task, scan for a stack-specific blueprint skill and record an explicit skip when none matches. Marker scan list: `build.gradle`, `ParseLiveQuery/build.gradle`, `settings.gradle`. Matched skills: none. Reason: 100% Java 8 library with no Kotlin, no Compose, no DI framework, and no database, while the only Android blueprint mandates Compose, MVI, Hilt, and SQLDelight. Never load a non-matching blueprint to satisfy this rule. Re-evaluate only if Kotlin or Compose is introduced.
 
 ## 🛑 CONTEXT BOOTSTRAPPING
 
@@ -89,9 +90,9 @@ When finishing a task, you MUST execute these exact steps in order:
 
 1. **Update Changelog:** You MUST insert a formal entry into CHANGELOG.md logging your modifications.
 2. **Write your Summary:** Manually write your architectural reasoning, local TODO checks, and execution notes into the active `tasks/XX-task.md` file under "Execution Log & Reasoning".
-3. **Call MCP Tool & QA Transition:** Call the `custom_context_stage_and_inject_diff` MCP tool. After injection, you MUST move the task file to `tasks/qa/` via `git mv` before notifying the Manager (implementation tasks only — discovery tasks stay in place). DO NOT execute any `git commit` commands. Closure to `tasks/completed/` happens ONLY after the Manager explicitly says "Approved for closure" or "Close task".
-4. **Kanban Metadata Synchronization (mandatory after ANY authorized `git mv`):** After the move, update the task file's `**File:**` metadata header to the new path. If the move happened AFTER staging, re-run `lint_task_file` and call `custom_context_stage_and_inject_diff` AGAIN with the NEW task path and the full `modified_files` array before notifying the Manager — the re-stage keeps the injected diff and staging state in sync with the final path. Never notify the Manager with a stale `**File:**` header.
-5. **Notify Manager:** Output exactly: "Task ready. Manager, please copy the contents of `tasks/XX-task.md` and send it back to the Orchestrator Brain for review."
+3. **QA Transition (single atomic tool call):** Call `custom_context_qa_transition` with the `tasks/in-progress/` path plus the full explicit `modified_files` array. It moves the task file to `tasks/qa/`, rewrites the `**File:**` header, stages the listed files, and injects the factual git diff in one operation. Do not run `git mv` or `git add` yourself for this transition.
+4. **Chain the review turn, never relay it:** Invoke the next review turn directly with `brain_turn` under the active session id. Chain QA first when the diff touches logic, build configuration, dependency resolution, or persisted state, then Code Reviewer. Documentation-only diffs go straight to Code Reviewer. The Manager never copies or forwards task text. No commit exists at this stage: `custom_context_commit_and_clean_task` runs ONLY after the Manager says "Approved for closure" or "Close task".
+5. **Report once:** Output the single line "Task implemented, reasoning logged, Git diff injected, and QA/review chained via `brain_turn`." and stop. Never ask the Manager to copy a task file back for review.
 
 ## 🛑 LITE MODE PROTOCOL (`<lite_mode_protocol>`)
 
