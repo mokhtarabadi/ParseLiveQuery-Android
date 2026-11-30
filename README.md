@@ -1,6 +1,8 @@
 # Parse LiveQuery Client for Android
 [![License][license-svg]][license-link] [![Build Status][build-status-svg]][build-status-link] [![](https://jitpack.io/v/parse-community/ParseLiveQuery-Android.svg)](https://jitpack.io/#parse-community/ParseLiveQuery-Android)
 
+> **Fork notice.** This repository is a fork maintained by `mokhtarabadi`. It resolves every dependency from `google()` and `mavenCentral()` only, because `jitpack.io` is no longer declared in the root `build.gradle`. The Parse SDK it builds against is `io.github.mokhtarabadi:parse:4.4.5`. The JitPack install instructions further down describe the upstream `parse-community` artifact and are kept for attribution only.
+
 `ParseQuery` is one of the key concepts for Parse. It allows you to retrieve `ParseObject`s by specifying some conditions, making it easy to build apps such as a dashboard, a todo list or even some strategy games. However, `ParseQuery` is based on a pull model, which is not suitable for apps that need real-time support.
 
 Suppose you are building an app that allows multiple users to edit the same file at the same time. `ParseQuery` would not be an ideal tool since you can not know when to query from the server to get the updates.
@@ -15,23 +17,21 @@ The easiest way to setup the LiveQuery server is to make it run with the [Open S
 
 ## Dependency
 
-Add this in your root `build.gradle` file (**not** your module `build.gradle` file):
+This fork publishes to Maven Central under `io.github.mokhtarabadi`.
+
+Add the Maven Central repository if needed, then add the library to your module `build.gradle`:
 
 ```gradle
-allprojects {
-	repositories {
-		...
-		maven { url "https://jitpack.io" }
-	}
+repositories {
+    mavenCentral()
 }
-```
 
-Then, add the library to your project `build.gradle`
-```gradle
 dependencies {
-    implementation 'com.github.parse-community:ParseLiveQuery-Android:latest.version.here'
+    implementation "io.github.mokhtarabadi:ParseLiveQuery-Android:1.2.5"
 }
 ```
+
+The upstream `parse-community` artifact coordinates remain documented for attribution; this fork's working install path is the Maven Central coordinate above.
 
 ## Use Client
 

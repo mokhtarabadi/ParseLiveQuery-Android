@@ -1,4 +1,6 @@
-# Architectural Decisions: com.parse.livequery
+# Decisions
+
+> History is append-only. ADR-001 through ADR-006 were removed in error during the 2026-11-29 governance pass and reinstated verbatim. New entries continue from ADR-007.
 
 ## [2026-10-10] ADR-001: Initial Slice Baseline
 
@@ -37,7 +39,32 @@
 
 ## [2026-10-11] ADR-006: JitPack publishing with capped OkHttp
 
+- **Status:** Accepted (historical; repository-resolution policy superseded by ADR-008 on 2026-11-29)
 - **Context:** JitPack 1.2.3 errored on the missing `publishToMavenLocal` task; `singleVariant` alone ships pom-only; okhttp-android 5.5.0 requires compileSdk 37.
 - **Decision:** maven-publish with an explicit `release` publication from `components.release` plus artifactId override; cap OkHttp at 5.4.0 with compileSdk 36.
-- **Consequences:** Local publish verified with JitPack flags (AAR plus sources plus pom under release coordinates).
+- **Consequences:** Local publish verified with JitPack flags (AAR plus sources plus pom under release coordinates). The coordinate and repository policy changed later under ADR-008.
 - **Rollback:** Drop the publication block; JitPack falls back to pom-only failure.
+
+## ADR-007 - 2026-11-29 - Adopt the governance baseline for this fork
+
+- **Status:** Accepted
+- **Context:** This fork needed explicit governance, task discipline, and living-folder docs to reduce drift and make review auditable.
+- **Decision:** `AGENTS.md` is the routing entry point, `docs/architecture.md` plus `docs/data_model.md` plus `docs/conventions.md` are the specification set, and Kanban task files are the single source of truth for work items.
+- **Consequences:** Every task starts by reading `AGENTS.md` and specification files are updated in the same task that changes behavior.
+- **Rollback:** Revert the governance edits in the working tree, because this task creates no commit.
+
+## ADR-008 - 2026-11-29 - Resolve all dependencies from Google plus Maven Central
+
+- **Status:** Accepted (supersedes ADR-006 for repository resolution)
+- **Context:** After the Parse SDK moved to the Maven Central coordinate `io.github.mokhtarabadi:parse:4.4.5`, nothing in the graph needs JitPack.
+- **Decision:** `jitpack.io` is removed from `allprojects.repositories`.
+- **Consequences:** A future JitPack-hosted dependency fails resolution loudly instead of silently resolving through a third-party build service.
+- **Rollback:** Re-add `maven { url "https://jitpack.io" }` in `allprojects.repositories` if a required dependency is unavailable on Maven Central.
+
+## ADR-009 - 2026-11-29 - Defer source-file sibling-doc pointers
+
+- **Status:** Accepted
+- **Context:** Governance prefers one-line sibling-doc pointers in primary source files, but this task is a governance/documentation review and should avoid noisy source churn across the protocol implementation.
+- **Decision:** Keep living-folder docs in `README.md` and `DECISIONS.md` now and defer adding pointer comments to Java source files until a behavior-changing task touches them.
+- **Consequences:** Discoverability relies on directory docs; future code edits must add or preserve pointers when touching primary source files.
+- **Rollback:** Add the one-line pointer comments to primary source files in a dedicated small change.

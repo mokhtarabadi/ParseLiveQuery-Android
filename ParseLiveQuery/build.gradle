@@ -44,7 +44,7 @@ android {
 }
 
 dependencies {
-    api "com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3"
+    api "io.github.mokhtarabadi:parse:4.4.5"
     api "com.squareup.okhttp3:okhttp:5.4.0"
 
     testImplementation "org.robolectric:robolectric:4.17"
@@ -61,10 +61,10 @@ spotless {
     }
 }
 
-// JitPack publishes via: ./gradlew clean -Pgroup=... -Pversion=... -xtest -xlint publishToMavenLocal
+// Publish to Maven Central: ./gradlew clean -Pgroup=io.github.mokhtarabadi -Pversion=<release> -xtest -xlint publishToMavenLocal
 apply plugin: "maven-publish"
 
-group = findProperty("group") ?: "com.github.mokhtarabadi"
+group = findProperty("group") ?: "io.github.mokhtarabadi"
 
 base {
     archivesName = "ParseLiveQuery-Android"

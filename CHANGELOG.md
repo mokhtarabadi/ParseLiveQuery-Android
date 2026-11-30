@@ -2,6 +2,15 @@
 
 ### master
 
+#### Changed
+- Governance baseline refreshed: `AGENTS.md` aligned with current skill and lifecycle rules, root `DECISIONS.md` added, and component living-folder docs kept in sync under `ParseLiveQuery/src/main/java/com/parse/livequery/`.
+- Parse SDK moved from `com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3` to `io.github.mokhtarabadi:parse:4.4.5`.
+- `ParseLiveQuery/build.gradle` publish comment now records the Maven Central publish command instead of the JitPack one.
+- **Breaking:** the library default Maven group changes from `com.github.mokhtarabadi` to `io.github.mokhtarabadi`. Consumers must update their dependency coordinate to `io.github.mokhtarabadi:ParseLiveQuery-Android`.
+
+#### Removed
+- `jitpack.io` from `allprojects.repositories` in the root `build.gradle`. Every dependency now resolves from `google()` and `mavenCentral()`.
+
 ### 1.2.5
 - Depend on own fork SDK 4.4.3 with full module publications; AAR versionName 1.2.5
 - Adopt fork SDK 4.4.3 with full module publications

@@ -32,7 +32,7 @@ ParseLiveQuery-Android/
 │   └── ImmediateExecutor.java
 ├── docs/ (conventions.md, architecture.md, data_model.md)
 ├── tasks/ (backlog, in-progress, qa, completed, archive)
-├── AGENTS.md, opencode.json, jitpack.yml, CHANGELOG.md
+├── AGENTS.md, opencode.json, CHANGELOG.md
 └── .github/workflows/ci.yml
 ```
 
@@ -74,13 +74,13 @@ None. Client is stateless except in-memory subscription map and reconnect timer.
 
 ## 5. External Integrations
 
-- `com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3` (api) — own fork, JitPack-built with full module publications; `ParseQuery`, `ParseObject`, `PointerEncoder`.
+- `io.github.mokhtarabadi:parse:4.4.5` (api) — own Parse SDK fork, Maven Central coordinate with full module publications; `ParseQuery`, `ParseObject`, `PointerEncoder`. Resolves from `mavenCentral()` alone because `allprojects.repositories` in the root `build.gradle` no longer declares `jitpack.io`.
 - `com.squareup.okhttp3:okhttp:5.4.0` (api) — WebSocket transport (capped: okhttp-android 5.5.0 requires compileSdk 37).
 - Test: `robolectric:4.17`, `junit:4.13.2`, `mockito-core:5.24.0`, `jsonassert:1.5.3`.
 
 ## 6. Deployment & Infrastructure
 
-- JitPack artifact `com.github.parse-community:ParseLiveQuery-Android`.
+- Upstream JitPack artifact: `com.github.parse-community:ParseLiveQuery-Android`. This fork publishes under `io.github.mokhtarabadi:ParseLiveQuery-Android` (the default `group` in `ParseLiveQuery/build.gradle`) and resolves its own dependencies from Maven Central only.
 - CI (`.github/workflows/ci.yml`): `check-lint` (JDK 17 + `spotlessCheck` with upstream ratchet), `check-gradlewrapper`, `check-build` (`clean` + unit tests + AGP built-in coverage report + codecov). Checkout uses full history (`fetch-depth: 0`) so the Spotless ratchet can resolve `origin/master`.
 - Android: `compileSdk` 36, `targetSdk` 35, `minSdk` 23, Java 8, `abortOnError false`.
 
@@ -99,7 +99,8 @@ None. Client is stateless except in-memory subscription map and reconnect timer.
 ## 9. Future Considerations
 
 - Dependency refresh (2026-10-10): OkHttp 5.4.0, Robolectric 4.17, Mockito 5.24.0, jsonassert 1.5.3, AGP 9.4.1, compileSdk 36; parse SDK 4.4.0 and JUnit 4.13.2 already latest.
-- JitPack publishing: `maven-publish` with explicit `release` publication (`components.release`, artifactId override); verified locally into mavenLocal with JitPack flags.
+- Dependency refresh (2026-11-29): parse SDK moved from `com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3` to `io.github.mokhtarabadi:parse:4.4.5`, and `jitpack.io` was removed from `allprojects.repositories`. Resolution now succeeds from `google()` plus `mavenCentral()` alone.
+- Maven Central publishing: `maven-publish` with an explicit `release` publication (`components.release`, artifactId override) under the default `group` `io.github.mokhtarabadi`; verified locally via `publishToMavenLocal`. The upstream JitPack artifact is documented in section 6 for attribution only.
 - `Clock` injection done: `ParseLiveQueryClock` drives reconnect reads and scheduling, covered by deterministic tests.
 - Kotlin/Compose: out of scope — library stays Java.
 
