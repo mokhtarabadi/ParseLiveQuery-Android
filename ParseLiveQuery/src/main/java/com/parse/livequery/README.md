@@ -27,6 +27,11 @@ This directory owns the LiveQuery wire protocol for the library, namely the conn
 ## Risks
 
 - `ParseLiveQueryClientImpl.subscribe` and `disconnect` plus `OkHttp3SocketClientFactory.open`, `send` and `close` are the god nodes. Reconnect and send paths are the upstream merge-conflict surface where `TestReconnectBackoff` and `TestAdversarialFixes` must be re-run after any merge.
+- Must wait for server `connected` before sending subscribes (race fix).
+- `SubscribeClientOperation` must always include `objectId` in `fields` or events drop silently.
+- `sessionToken` is sensitive — never log it; send-path logs mask it as `***`.
+- Global server errors (no `requestId`) still reach `dispatchServerError`.
+- Reconnect retries forever with capped backoff plus clock jitter unless the user disconnects.
 
 ## Pointer Comment Status
 

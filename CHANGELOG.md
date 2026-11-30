@@ -7,9 +7,13 @@
 - Parse SDK moved from `com.github.mokhtarabadi.Parse-SDK-Android:parse:4.4.3` to `io.github.mokhtarabadi:parse:4.4.5`.
 - `ParseLiveQuery/build.gradle` publish comment now records the Maven Central publish command instead of the JitPack one.
 - **Breaking:** the library default Maven group changes from `com.github.mokhtarabadi` to `io.github.mokhtarabadi`. Consumers must update their dependency coordinate to `io.github.mokhtarabadi:ParseLiveQuery-Android`.
+- Central release wiring: publish `io.github.mokhtarabadi:ParseLiveQuery-Android` with POM metadata, javadoc jar, and conditional CI signing plus tag-triggered portal workflow.
 
 #### Removed
 - `jitpack.io` from `allprojects.repositories` in the root `build.gradle`. Every dependency now resolves from `google()` and `mavenCentral()`.
+
+#### Fixed
+- Harden deep-review fixes: redact sessionToken in logs, route global errors, break transport lock order, behavioral adversarial tests, clock jitter on infinite backoff, CI majors current.
 
 ### 1.2.5
 - Depend on own fork SDK 4.4.3 with full module publications; AAR versionName 1.2.5

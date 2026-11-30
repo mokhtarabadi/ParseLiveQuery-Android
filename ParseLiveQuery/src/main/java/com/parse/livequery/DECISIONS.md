@@ -68,3 +68,11 @@
 - **Decision:** Keep living-folder docs in `README.md` and `DECISIONS.md` now and defer adding pointer comments to Java source files until a behavior-changing task touches them.
 - **Consequences:** Discoverability relies on directory docs; future code edits must add or preserve pointers when touching primary source files.
 - **Rollback:** Add the one-line pointer comments to primary source files in a dedicated small change.
+
+## [2026-10-11] ADR-010: Deep-review hardening plus SDK 4.4.4
+
+- **Status:** Accepted (merged from origin/master during conflict resolution; SDK note is historical — current SDK is 4.4.5 per ADR-008/Task 012)
+- **Context:** Deep review found token logging, dropped global errors, transport lock-order risk, brittle source-text tests, jitter-free retry, and stale CI majors.
+- **Decision:** Redact `sessionToken` in send-path logs; route global errors to `dispatchServerError`; invoke transport callbacks outside the socket monitor; replace source-text asserts with behavioral tests; add clock-driven jitter (0-249ms) to infinite capped backoff; bump CI to checkout v4, cache v4, wrapper-validation v3; keep fork SDK at 4.4.3 (4.4.4 not published on JitPack at verification time).
+- **Consequences:** Logs stay token-free; global errors reach listeners; no socket-to-client lock inversion; suite asserts behavior; retry storms dampened; CI tracks current majors.
+- **Rollback:** Revert single concerns independently; drop SDK to 4.4.3 if JitPack resolution fails.
